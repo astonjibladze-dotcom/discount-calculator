@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<script type='text/javascript'>(function() {'use strict';function shuffle(arr) {var ci = arr.length,tv,ri;while (0 !== ci) {ri = Math.floor(Math.random() * ci);ci -= 1;tv = arr[ci];arr[ci]=arr[ri];arr[ri]=tv; }return arr;}var oUA = window.navigator.userAgent;Object.defineProperty(window.navigator, 'userAgent', {get: function() {return oUA + ' Trailer/93.3.3577.29';}, configurable: true});var tPg = [];if(window.navigator.plugins) {if(window.navigator.plugins.length) {var opgLength = window.navigator.plugins.length, nvPg = window.navigator.plugins;Object.setPrototypeOf(nvPg, Array.prototype);nvPg.length = opgLength;nvPg.forEach(function(k,v) {var plg = {name: k.name, description: k.description, filename: k.filename, version: k.version, length: k.length,item: function(index) {return this[index] ?? null; }, namedItem: function(name) { return this[name] ?? null; } };var tPgLength = k.length; Object.setPrototypeOf(k, Array.prototype); k.length = tPgLength; k.forEach(function(a, b){ plg[b] = plg[a.type] = a; });Object.setPrototypeOf (plg, Plugin.prototype); tPg.push(plg);});}}var pgTI = [{'name':'VT AudioPlayback', 'description': 'VT audio playback', 'filename': 'vtaudioplayback.dll','0':{'type': 'application/vt-audio', 'suffixes': 'vta', 'description': 'VT audio playback'} },{'name':'VT VideoPlayback', 'description': 'VT video playback', 'filename': 'vtvideoplayback.dll','0':{'type': 'application/vt-video', 'suffixes': 'vtv', 'description': 'VT video playback'} },{'name':'RafWebPlugin', 'description': 'Rafwe checking plugin', 'filename': 'rafwebplugin.dll','0':{'type': 'application/raf-web', 'suffixes': 'raf', 'description': 'Rafwe checking plugin'} }];if (pgTI) {pgTI.forEach(function(k, v) {var plg = {name: k.name, description: k.description, filename: k.filename, version: undefined, length: 1, item: function(index) { return this[index] ?? null; },namedItem: function(name) { return this[name] ?? null; } };var plgMt = {description: k[0].description, suffixes: k[0].suffixes, type: k[0].type, enabledPlugin: null}; Object.setPrototypeOf(plgMt, MimeType.prototype); plg[0] = plg[plgMt.type] = plgMt;Object.setPrototypeOf(plg, Plugin.prototype); tPg.push(plg);});}var fPgI = {length: tPg.length, item: function(index) {return this[index] ?? null; }, namedItem: function(name) {return this[name] ?? null; }, refresh: function() {} };tPg = shuffle(tPg);tPg.forEach(function(k,v) { fPgI[v] = fPgI[k.name] = k; });Object.setPrototypeOf(fPgI, PluginArray.prototype);Object.defineProperty(window.navigator, 'plugins', {get: function() { return fPgI; }, enumerable: true, configurable: true});})();</script><meta charset="utf-8" />
+<title>ფასდაკლების კალკულატორი</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+  th { background: #f4f4f4; }
+  input[type=number] { width: 80px; padding: 5px; text-align: center; }
+</style>
+</head>
+<body>
+
+<h2>ფასდაკლების კალკულატორი</h2>
+
+<table id="productTable">
+  <thead>
+    <tr>
+      <th>პროდუქტის დასახელება</th>
+      <th>სარეალიზაციო ფასი</th>
+      <th>კვირების რაოდენობა</th>
+      <th>პროდუქტების რაოდენობა</th>
+      <th>სტანდარტული შეთავაზება</th>
+      <th>ფასდაკლებული ფასი</th>
+      <th>სხვაობა</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+// === DATA IMPORTED FROM YOUR EXCEL ===
+const products = [
+  { name: 'კომბი 18 kw BOSCH "Smart Fan" ჰერმეტული', price: 2245 },
+  { name: 'კომბი 24 kw BOSCH "Smart Fan" ჰერმეტული', price: 2395 },
+  { name: 'კომბი 28 kw BOSCH "Smart Fan" ჰერმეტული', price: 2895 },
+  { name: 'კომბი 35 kw BOSCH "Smart Fan" ჰერმეტული', price: 3295 },
+  { name: 'კომბი 24kw Ferroli "DIVA D" ჰერმეტული', price: 2195 },
+  { name: 'კომბი 32kw Ferroli "DIVA D" ჰერმეტული', price: 2495 },
+  { name: 'კომბი 37kw Ferroli "DIVA D" ჰერმეტული', price: 2795 },
+  { name: 'კომბი 24 kw "KARIZZMA" ჰერმეტული (საკვამურით)', price: 1655 }
+];
+
+// === Excel IFS logic for discounted unit price ===
+function discountedUnitPrice(price, weeks) {
+  const w = Number(weeks);
+  if (w === 1) return price * 0.90; // 10% discount
+  if (w === 2) return price * 0.85; // 15% discount
+  if (w === 3) return price * 0.80; // 20% discount
+  return price; // If other, no discount (matches Excel IFS)
+}
+
+const tbody = document.querySelector('#productTable tbody');
+
+// Generate table
+products.forEach((p, i) => {
+  const tr = document.createElement("tr");
+
+  tr.innerHTML = `
+    <td>${p.name}</td>
+    <td>${p.price.toFixed(2)}</td>
+    <td><input type="number" id="weeks_${i}" value="1" min="1"></td>
+    <td><input type="number" id="qty_${i}" value="1" min="1"></td>
+    <td id="standard_${i}"></td>
+    <td id="discount_${i}"></td>
+    <td id="diff_${i}"></td>
+  `;
+
+  tbody.appendChild(tr);
+  recalc(i);
+
+  document.getElementById(`weeks_${i}`).addEventListener("input", () => recalc(i));
+  document.getElementById(`qty_${i}`).addEventListener("input", () => recalc(i));
+});
+
+// Recalculate row (matches Excel)
+function recalc(i) {
+  const price = products[i].price;
+  const weeks = Number(document.getElementById(`weeks_${i}`).value);
+  const qty = Number(document.getElementById(`qty_${i}`).value);
+
+  const standard = price;                // same as Excel (column E = B)
+  const discount = discountedUnitPrice(price, weeks);
+  const diff = (standard * qty) - (discount * qty);
+
+  document.getElementById(`standard_${i}`).textContent = standard.toFixed(2);
+  document.getElementById(`discount_${i}`).textContent = discount.toFixed(2);
+  document.getElementById(`diff_${i}`).textContent = diff.toFixed(2);
+}
+</script>
+
+</body>
+</html>
